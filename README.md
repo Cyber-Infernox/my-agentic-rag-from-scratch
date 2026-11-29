@@ -1,45 +1,43 @@
-# My RAG with Typesense
+# My Agentic RAG from Scratch
 
-A hands-on project to understand and implement Retrieval-Augmented Generation (RAG) using Python, LangChain, and Typesense.
+A hands-on project to understand and implement Agentic Retrieval-Augmented Generation (RAG) using Python, LangChain, and LangGraph.
 
-The project explores how to connect Typesense with a RAG pipeline, perform document ingestion, generate embeddings, store and retrieve information, and use semantic search to find relevant content.
+The project explores how to build an agentic RAG workflow, manage application state, retrieve relevant documents when needed, and use conditional routing to decide whether a question requires document retrieval or can be answered directly.
 
 ## What is RAG?
 
 Retrieval-Augmented Generation (RAG) retrieves relevant information from a document collection and provides it to a language model as context for answering a question. This lets a model use information from documents that was not part of its training data.
 
-## What is Typesense?
+## What is Agentic RAG?
 
-Typesense is an open-source search engine that supports fast, typo-tolerant search, filtering, faceting, and vector search.
+Agentic RAG extends traditional RAG by introducing decision-making into the retrieval process.
 
-In a RAG application, Typesense can be used to store document chunks and their vector embeddings, allowing the system to retrieve relevant information efficiently when a user submits a query.
+Instead of always retrieving documents for every question, an agentic workflow can decide whether retrieval is necessary or whether the question can be answered directly by the language model.
+
+In this project, LangGraph is used to build a workflow with conditional routing. Based on the question, the workflow either retrieves relevant documents from a vector store or proceeds directly to answer generation.
 
 ## Technologies
 
 - Python 3.12+
 - UV for dependency and virtual-environment management
 - Jupyter Notebook and VS Code
-- Typesense for search and vector storage
-- Typesense Python Client
-- LangChain for document loading and vector store integration
-- LangChain Text Splitters for splitting documents into chunks
-- Hugging Face Sentence Transformers for generating embeddings
+- LangGraph for building stateful workflows and conditional routing
+- LangChain for LLM and document integrations
+- OpenAI GPT-4.1 for answer generation
+- OpenAI Embeddings for generating document embeddings
+- FAISS for vector storage and similarity search
+- Recursive Character Text Splitter for document chunking (imported for use in the notebook)
 - Python-dotenv for environment variable management
-- Groq API configuration for the LLM integration
 
 ## Project Structure
 
 ```text
-my-rag-with-typesense/
+my-agentic-rag-from-scratch/
 │
 ├── data/
-│   ├── json_files/
-│   │   └── books.jsonl
-│   │
-│   └── text_files/
-│       └── test.txt
 │
 ├── notebook/
+│   ├── agenticrag.ipynb
 │   ├── document.ipynb
 │   └── typesense.ipynb
 │
@@ -56,7 +54,7 @@ my-rag-with-typesense/
 └── uv.lock
 ```
 
-The repository contains two Jupyter notebooks. This README focuses on `notebook/typesense.ipynb`, which explores Typesense integration and RAG.
+The repository contains multiple Jupyter notebooks. This README focuses on `notebook/agenticrag.ipynb`, which explores Agentic RAG using LangGraph.
 
 ## Prerequisites
 
@@ -64,10 +62,9 @@ The repository contains two Jupyter notebooks. This README focuses on `notebook/
 - Git
 - UV
 - Visual Studio Code
-- A Typesense Cloud account with a running cluster
-- A Groq API key
+- An OpenAI API key
 
-The notebook downloads the Hugging Face embedding model the first time it is used, so an internet connection is required.
+The notebook uses OpenAI models for generating embeddings and answers, so an active OpenAI API key and internet connection are required.
 
 ## Install UV on Windows
 
@@ -90,20 +87,14 @@ For other installation options and operating systems, see the [official UV insta
 In PowerShell:
 
 ```powershell
-git clone https://github.com/Cyber-Infernox/my-rag-with-typesense.git
+git clone https://github.com/Cyber-Infernox/my-agentic-rag-from-scratch.git
 
-Set-Location my-rag-with-typesense
+Set-Location my-agentic-rag-from-scratch
 
 uv sync
 ```
 
 `uv sync` creates the virtual environment (`.venv/`) if needed and installs the dependencies from `pyproject.toml` using the committed `uv.lock`.
-
-The Typesense notebook also imports `HuggingFaceEmbeddings` from `langchain_huggingface`. If this dependency is not yet included in your project, install it using:
-
-```powershell
-uv add langchain-huggingface
-```
 
 ## Open in VS Code and Configure Python
 
@@ -129,108 +120,114 @@ Select the project interpreter:
 2. Run `Python: Select Interpreter`.
 3. Choose `.venv\Scripts\python.exe`.
 
-Open `notebook/typesense.ipynb`. Use Select Kernel in the notebook toolbar and choose the Python environment that points to the same `.venv`.
+Open `notebook/agenticrag.ipynb`. Use Select Kernel in the notebook toolbar and choose the Python environment that points to the same `.venv`.
 
 ## Environment Variables and API Keys
 
-The project uses environment variables to securely manage API keys and Typesense connection details.
+The project uses environment variables to securely manage API keys.
 
 Create a local `.env` file in the repository root using `.env.example` as a template.
 
-Add the following variables to your `.env` file:
+Add the following variable to your `.env` file:
 
 ```env
-GROQ_API_KEY=your_groq_api_key_here
-
-TYPESENSE_HOST=your_typesense_host
-TYPESENSE_PORT=443
-TYPESENSE_PROTOCOL=https
-TYPESENSE_API_KEY=your_typesense_api_key
-TYPESENSE_COLLECTION_NAME=rag-docs
+OPENAI_API_KEY=your_openai_api_key_here
 ```
 
-Replace the placeholder values with your actual credentials.
+Replace the placeholder with your actual OpenAI API key.
 
-- `GROQ_API_KEY`: Your Groq API key.
-- `TYPESENSE_HOST`: Your Typesense Cloud cluster hostname.
-- `TYPESENSE_PORT`: The Typesense connection port (443 for Typesense Cloud).
-- `TYPESENSE_PROTOCOL`: The connection protocol (https for Typesense Cloud).
-- `TYPESENSE_API_KEY`: Your Typesense API key.
-- `TYPESENSE_COLLECTION_NAME`: The collection used for storing document chunks in the RAG example. The default is `rag-docs`.
+- `OPENAI_API_KEY`: Your OpenAI API key used for initializing the ChatOpenAI model and OpenAIEmbeddings.
 
 **Important:** Never commit your `.env` file or expose actual API keys in your notebooks, code, or GitHub repository. The `.env` file is ignored by Git.
 
 ## Notebook Execution Order
 
-The main focus of this project is `notebook/typesense.ipynb`.
+The main focus of this project is `notebook/agenticrag.ipynb`.
 
 Restart the notebook kernel and execute the cells from top to bottom, in the order displayed.
 
 The notebook covers the following:
 
-### 1. Connecting to Typesense
+### 1. Importing Libraries and Initializing Models
 
-- Importing the Typesense Python client.
-- Loading connection details from environment variables.
-- Creating a Typesense client.
-- Establishing a connection with Typesense Cloud.
+- Importing the required Python libraries.
+- Importing LangGraph components such as `StateGraph` and `END`.
+- Importing LangChain components such as `ChatOpenAI`, `OpenAIEmbeddings`, and FAISS.
+- Loading environment variables using `python-dotenv`.
+- Initializing the OpenAI GPT-4.1 model.
+- Initializing OpenAI Embeddings.
 
-### 2. Creating a Collection in Typesense
+### 2. Defining the Agent State
 
-- Defining a collection schema named `books`.
-- Configuring fields such as title, authors, publication year, ratings count, and average rating.
-- Specifying field types and faceting options.
-- Creating the collection using the Typesense client.
+- Creating an `AgentState` using `TypedDict`.
+- Defining the state variables required by the workflow.
+- Managing the question, retrieved documents, generated answer, and retrieval decision.
 
-### 3. Importing Data into Typesense
+### 3. Creating Sample Documents and Vector Store
 
-- Loading book records from `data/json_files/books.jsonl`.
-- Importing the JSONL data into the `books` collection.
-- Understanding how documents are stored in Typesense.
+- Defining sample text documents related to RAG, LangGraph, and vector databases.
+- Converting sample texts into LangChain `Document` objects.
+- Creating a FAISS vector store using the sample documents and their embeddings.
+- Initializing a retriever to retrieve relevant documents based on a user query.
 
-### 4. Performing Search Operations
+### 4. Building Agent Functions
 
-- Creating search parameters.
-- Searching books using their titles and authors.
-- Sorting search results using ratings count.
-- Applying filters based on publication year.
-- Understanding how Typesense returns matching documents and search results.
+- Creating a `decide_retrieval()` function to determine whether document retrieval is required.
+- Using a keyword-based condition to make the retrieval decision.
+- Creating a `retrieve_documents()` function to retrieve relevant documents from the vector store.
+- Creating a `generate_answer()` function to generate responses using either retrieved context or a direct LLM response.
 
-### 5. Integrating LangChain with Typesense
+### 5. Implementing Conditional Logic
 
-- Importing LangChain document loaders and vector store integrations.
-- Loading text documents using `TextLoader`.
-- Splitting documents into smaller chunks using `CharacterTextSplitter`.
-- Configuring chunk size and overlap.
-- Initializing Hugging Face embeddings.
+- Creating a `should_retrieve()` function.
+- Checking the retrieval decision stored in the agent state.
+- Routing the workflow either to document retrieval or directly to answer generation.
 
-### 6. Creating a RAG Vector Store
+### 6. Building the LangGraph Workflow
 
-- Connecting LangChain with Typesense.
-- Configuring the Typesense collection and connection parameters.
-- Generating embeddings for document chunks.
-- Storing documents and their embeddings in Typesense using `Typesense.from_documents()`.
+- Creating a `StateGraph` using the defined `AgentState`.
+- Adding the decision, retrieval, and answer-generation nodes.
+- Connecting the nodes using graph edges.
+- Implementing conditional edges to control the workflow.
+- Compiling the graph into an executable application.
 
-### 7. Retrieving Relevant Documents
+The workflow follows this structure:
 
-- Performing similarity search using a natural-language query.
-- Retrieving relevant document chunks from Typesense.
-- Creating a retriever using `as_retriever()`.
-- Using `retriever.invoke()` to retrieve relevant documents for a query.
+```text
+START
+  |
+  v
+Decide Retrieval
+  |
+  v
+Needs Retrieval?
+  |
+  |-------------------|
+  |                   |
+ Yes                  No
+  |                   |
+  v                   |
+Retrieve Documents    |
+  |                   |
+  |-------------------|
+          |
+          v
+    Generate Answer
+          |
+          v
+         END
+```
 
-The notebook uses relative paths such as `../data/json_files/books.jsonl` and `../data/text_files/test.txt`. Make sure the notebook's working directory is the repository's `notebook/` directory.
-
-**Note:** The current notebook demonstrates Typesense search, vector storage, similarity search, and document retrieval. Although it checks for a Groq API key and introduces the Groq integration in its heading, the current implementation does not yet demonstrate generating a final LLM answer using Groq.
+The workflow is designed to retrieve relevant documents when necessary and generate a direct response when retrieval is not required.
 
 ## Troubleshooting
 
 - **`uv` is not recognized:** Open a new terminal after installing UV and check `uv --version`.
-- **A Python package cannot be imported:** Run `uv sync` from the repository root and ensure the correct `.venv` interpreter and notebook kernel are selected. If `langchain_huggingface` is missing, run `uv add langchain-huggingface`.
-- **Typesense connection error:** Check your Typesense hostname, API key, port, and protocol in the `.env` file.
-- **Missing environment variables:** Ensure the `.env` file exists in the repository root and contains the required Typesense configuration.
-- **Collection already exists:** Typesense returns an error if you try to create a collection that already exists. Reuse the existing collection or remove it before creating it again.
-- **A data file cannot be found:** Confirm that the notebook's working directory is `notebook/`. The relative paths start with `../data`.
-- **The embedding model cannot load:** Check your internet connection and rerun the embedding initialization cell. The first run downloads the model.
+- **A Python package cannot be imported:** Run `uv sync` from the repository root and ensure the correct `.venv` interpreter and notebook kernel are selected.
+- **OpenAI API key error:** Ensure the `.env` file exists in the repository root and contains a valid `OPENAI_API_KEY`.
+- **`TypeError: str expected, not NoneType`:** This can occur when the notebook tries to assign an environment variable whose value is missing. Check that the API key is present in `.env` and that `load_dotenv()` has executed successfully.
+- **`NameError: name 'embeddings' is not defined`:** Ensure the model initialization cell executes successfully before creating the FAISS vector store.
+- **FAISS import error:** Ensure the `faiss-cpu` dependency is installed in the selected Python environment.
 
 ## Contributing
 
