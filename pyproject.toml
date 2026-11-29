@@ -1,7 +1,7 @@
 [project]
-name = "my-rag-from-scratch"
+name = "my-agentic-rag-from-scratch"
 version = "0.1.0"
-description = "A hands-on project to understand and implement Retrieval-Augmented Generation (RAG) from scratch using Python."
+description = "A hands-on project to understand and implement Agentic RAG using Python, LangChain, and LangGraph."
 readme = "README.md"
 authors = [
     { name = "Cyber_Infernox", email = "sayonkar@gmail.com" }
@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "chromadb>=1.5.9",
+    "faiss-cpu>=1.16.0",
     "ipykernel>=7.4.0",
     "langchain-community>=0.4.2",
     "langchain-core>=1.7.7",
